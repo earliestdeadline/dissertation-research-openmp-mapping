@@ -8,7 +8,7 @@
 \section{Background and motivation}
 \label{sec:chap1_background}
 
-Real-time systems must execute and complete computing activities within specified time constraints. This means that a correct result delivered after the deadline may be considered incorrect due to being unusable, and timing behaviour of the system is a critical requirement in its own right. Consequently, task execution and response times can be analysed before deployment to verify whether the system can meet its timing requirements, even under the worst-case conditions. However, this depends on the type of system (e.g. hard or soft) as well as the type of task scheduling (i.e. static or dynamic). These systems can be emerged in various applications, such as medical devices, robotics, and industrial automation \parencite{singh2017survey,li2020hybrid,gharajeh2022configuration}.
+Real-time systems must execute and complete computing activities within specified time constraints. This means that a correct result delivered after the deadline may be considered incorrect due to being unusable, and timing behaviour of the system is a critical requirement in its own right. Consequently, task execution and response times can be analysed before deployment to verify whether the system can meet its timing requirements, even under the worst-case conditions. However, this depends on the type of system (e.g. hard or soft) as well as the type of task scheduling (i.e. static or dynamic). These systems are found in various applications, such as medical devices, robotics, and industrial automation \parencite{singh2017survey,li2020hybrid,gharajeh2022configuration}.
 
 \subsection{Cyber-physical, safety-critical and parallel systems}
 \label{sec:chap1_cps}
@@ -43,7 +43,7 @@ Several works approached this problem from varied directions. \textcite{Melani20
 
 Task mapping decides where and when ready tasks run. For parallel applications that offload work to GPUs, it also determines how device queues are filled, and therefore response times and their variation \parencite{Samadi2026Accelerator}. Heuristic mapping has been studied for CPU threads \parencite{Samadi2024TaskToThread} and, in simulation, for single DAGs on accelerators \parencite{Samadi2026Accelerator}. In the sources reviewed so far, concurrent DAGs on heterogeneous OpenMP platforms are not very thoroughly investigated. The accelerator method evaluates single DAGs and mentions that multiple DAGs could be considered if executed sequentially \parencite{Samadi2026Accelerator}, and the group's CPU-only multi-DAG analysis found very low schedulability \parencite{Samadi2026Schedulability}.
 
-The thesis therefore delineates four gaps for research purposes:
+The thesis therefore delineates four gaps:
 \begin{enumerate}
   \item \textbf{G1:} concurrently released task allocations, mapped to heterogeneous CPU and GPU resources and measured on hardware for response time and variability;
   \item \textbf{G2:} real-hardware evaluation of a candidate accelerator mapping on high-workload AI and computer-vision-style applications;
@@ -56,13 +56,13 @@ Platform choice is itself an open problem. The candidate method was evaluated by
 \section{Goal and objectives}
 \label{sec:chap1_goal}
 
-The goal is to determine whether a predictable task-to-accelerator mapping for OpenMP applications on heterogeneous CPU and GPU platforms can be developed and evaluated on high-workload applications, whether it keeps or improves predictability on real hardware, and how its mapping choices affect response time aswell as its variability and schedulability. The objectives are to:
+The goal is to determine whether a predictable task-to-accelerator mapping for OpenMP applications on heterogeneous CPU and GPU platforms can be developed and evaluated on high-workload applications. This includes establishing whether it keeps or improves predictability on real hardware, and how its mapping choices affect response time as well as its variability and schedulability. The objectives are to:
 \begin{enumerate}
   \item review and map the state of the art on mapping, scheduling and GPU offloading, with explicit screening criteria;
   \item develop or adapt a candidate heuristic family on an available platform, verifying correctness before measurement;
   \item evaluate it under concurrent DAG release and against static and dynamic variants, reporting observed maxima, variability and mapping overhead;
-  \item investigate the schedulability of the implemented mapping, stating its assumptions and limitations for the CPU and GPU workloads considered.
-  \item developing a digital twin of the target platform, in which timing data collected on the hardware calibrates a simulation model of the mapping, use it to evaluate candidate mappings and configurations before deployment, apply the selected mapping to the runtime, and compare the twin's predictions with hardware measurements;
+  \item investigate the schedulability of the implemented mapping, stating its assumptions and limitations for the CPU and GPU workloads considered;
+  \item develop a digital twin of the target platform, in which timing data collected on the hardware calibrates a simulation model of the mapping, use it to evaluate candidate mappings and configurations before deployment, apply the selected mapping to the runtime, and compare the twin's predictions with hardware measurements.
 \end{enumerate}
 
 \section{Research questions}
