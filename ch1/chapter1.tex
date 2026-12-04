@@ -15,73 +15,75 @@ Real-time systems must execute and complete computing activities within specifie
 
 Cyber-physical systems combine computation with physical processes; therefore, the timing behaviour of sensing, processing, and actuation affects the physical system. The accelerator mapping approach that motivates this thesis improves the performance of such systems, such as those needed to process large volumes of data under latency and deterministic constraints \parencite{Samadi2026Accelerator}. High-workload concurrent applications, such as artificial intelligence (AI) and machine learning algorithms, running on shared GPUs and embedded accelerators are a motivating case for both real-time accelerator scheduling \parencite{Zou2023RTGPU} and embedded systems \parencite{Dagli2024HaXCoNN}.
 
-Safety-critical systems, such as those used in the automotive industry, have traditionally focused on static scheduling, in which the allocation of tasks to computing resources is determined before real execution to enhance the predictability \footnote{Predictability means that the system's behaviour is predictable under different scheduling and execution scenarios.} and schedulability \footnote{Schedulability means that the task should be completed within the demanded deadline.} capabilities of the system \parencite{Melani2017StaticOpenMP}. Furthermore, they can be implemented using parallel programming models, such as OpenMP, particularly used in this thesis, to increase system performance in the execution of many tasks simultaneously. OpenMP allows system designers and programmers to represent the parallel program as a directed acyclic graph (DAG) of tasks and dependencies \parencite{Samadi2026Accelerator,Melani2017StaticOpenMP}, where each task can be executed only after its input dependencies are met. However, the predictability and schedulability of real-time parallel systems are very challenging and are therefore evaluated under an accelerator mapping in this thesis.
+Safety-critical systems, such as those used in the automotive industry, have traditionally focused on static scheduling, in which the allocation of tasks to computing resources is determined before real execution to enhance the predictability \footnote{Predictability means that the system's behaviour is predictable under different scheduling and execution scenarios.} and schedulability \footnote{Schedulability means that the task should be completed within the demanded deadline.} capabilities of the system \parencite{Melani2017StaticOpenMP}. Furthermore, they can be implemented using parallel programming models, such as OpenMP and MPI, to increase system performance in the execution of many tasks simultaneously. OpenMP allows system designers and programmers to represent the parallel program as a directed acyclic graph (DAG) of tasks and dependencies \parencite{Samadi2026Accelerator,Melani2017StaticOpenMP}, where each task can be executed only after its input dependencies are met. However, the predictability and schedulability of real-time parallel systems are very challenging and are therefore evaluated under an accelerator mapping in this thesis.
 
 \subsection{Static and dynamic task mapping}
 \label{sec:chap1_static_dynamic}
 
-In real-time systems, task mapping consists of allocating tasks to computing resources and scheduling their execution on those resources. It can be performed statically or dynamically. In static mapping, the allocation of tasks is determined before execution, so it can be analyzed in advance. In dynamic mapping, the runtime scheduler allocates tasks to computing resources during execution. This allows the system to adapt to the actual execution times of tasks and to balance the load across resources, but it makes the timing behavior of the system harder to analyze in advance.
+In real-time systems, task mapping consists of allocating tasks to computing resources and scheduling their execution on those resources. It can be performed statically or dynamically. In static mapping, the allocation of tasks is determined before execution, so it can be analyzed in advance. In dynamic mapping, the runtime scheduler allocates tasks to computing resources during execution. This allows the system to adapt to the actual execution times of tasks and to balance the load across resources, but it makes the timing behaviour of the system harder to analyze in advance.
 
 Static mapping is commonly considered more predictable than dynamic mapping \parencite{Melani2017StaticOpenMP}. However, this assumption has been questioned. In experiments with three OpenMP applications on an NVIDIA Jetson board, dynamic mapping achieved lower response time and lower variability than static mapping for the applications with data dependencies between tasks. For the application with independent tasks, both approaches performed similarly \parencite{Samadi2024StaticDynamic}. These experiments mapped tasks to CPU threads only. Whether the same holds when tasks are mapped to accelerators, such as GPUs, is yet to be established \parencite{Samadi2026Accelerator}.
 
-\subsection{Digital twins for HPC and heterogeneous platforms}
+\subsection{Digital twins for real-time HPC and heterogeneous platforms}
 \label{sec:chap1_digital_twins}
 
-A digital twin is a virtual representation of a physical system. It remains linked to that system through monitoring data, which it uses in models and simulations of the system's behavior \parencite{Maiterth2025SRAPS,Kammeyer2025Thesis}. According to \textcite{Kammeyer2025Thesis}, a digital twin is commonly divided into three parts. The first collects data from the real system, so that the twin reflects its current state. The second contains models that simulate how the system is expected to behave. The third links the two: measurements keep the models up to date, and decisions found in simulation can be applied back to the real system to improve the original's performance.
+High-performance computing (HPC) can be developed using different parallel programming models, such as OpenMP and MPI, to improve system performance. This can be achieved by running multiple tasks simultaneously using CPU cores (in homogeneous platforms) or using CPU cores and GPU devices (in heterogeneous platforms). HPC can be used in safety-critical system to improve average performance. However, due to the increased system overhead in parallel applications, system behaviour should be carefully evaluated in terms of predictability and schedulability.
 
-In high-performance computing (HPC), digital twins allow scheduling and configuration changes to be tested in simulation before they are applied, without disturbing the production system \parencite{Maiterth2025SRAPS,Kammeyer2025DTMeasure}. Existing HPC digital twins have mainly addressed power, energy and cooling. \textcite{Maiterth2025SRAPS} extended the ExaDigiT digital twin with job scheduling and used it to study how scheduling policies affect the power consumption and cooling of production supercomputers, including systems with CPU and GPU partitions. \textcite{Kammeyer2025Thesis} developed a digital twin of a cluster with different node types and used it to schedule jobs according to energy price and carbon emissions, and to keep the cluster within a power limit \parencite{Kammeyer2023DTFramework,Kammeyer2025DTMeasure}.
+A digital twin is a virtual representation of a physical (real) system. It remains connected to that system through monitoring data that is used in modelling and simulation of the system's behaviour \parencite{Maiterth2025SRAPS,Kammeyer2025Thesis}. A digital twin is commonly divided into three parts. The first part collects data from the physical system and, consequently, the digital twin reflects its current state (called the digital shadow). The second part contains the models that simulate the system's behaviour based on different algorithms (called simulation and optimization). The third part links the two previous parts, keeping the model updated through measurements and updating the physical system based on the decisions made in the simulation, in order to improve the performance of the physical system (called control feedback) \textcite{Kammeyer2025Thesis}.
 
-These digital twins schedule whole jobs on compute nodes and consider timing only through average metrics, such as waiting time and turnaround time. The scheduling model of \textcite{Kammeyer2025Thesis} does not support deadlines. 
+Digital twins can be used in real-time HPC applications to allow task scheduling and system configuration using the simulation and optimization performed in the digital twin, before being applied to the real system side, without disturbing the production system \parencite{Maiterth2025SRAPS,Kammeyer2025DTMeasure}. Existing HPC approaches based on digital twins have mainly addressed power, energy, and cooling. Accordingly, Maiterth et al. extended the ExaDigiT digital twin framework with job scheduling, applying it to study how scheduling policies affect the power consumption and cooling of supercomputers, including CPU and GPU partitions \parencite{Maiterth2025SRAPS}. Furthermore, Kammeyer developed a digital twin framework of a cluster with different node types, applying it to schedule jobs according to energy prices and carbon emissions, while keeping the cluster within a power limit \parencite{Kammeyer2023DTFramework,Kammeyer2025DTMeasure,Kammeyer2025Thesis}. The main problem with these digital twins approaches is that they schedule whole jobs on computing nodes and consider timing only through average metrics, such as waiting time and response time without considering system deadlines \parencite{Kammeyer2025Thesis}. 
 
-\subsection{Related work in brief}
-\label{sec:chap1_related_brief}
-
-Several works approached this problem from varied directions. \textcite{Melani2017StaticOpenMP} proposed static allocation of OpenMP DAGs using an ILP reference and fast heuristics, but the evaluation is offline, single-DAG and CPU-only. \textcite{Samadi2024TaskToThread} introduced heuristic multi-queue task-to-thread mapping with an LLVM implementation, restricted to CPU threads. \textcite{Samadi2026Schedulability} analysed the schedulability of these mappings, but reported only single DAGs because schedulability for multiple DAGs was very low.
+%\subsection{Related work in brief}
+%\label{sec:chap1_related_brief}
 
 \section{Problem statement and scope}
 \label{sec:chap1_problem}
 
-Task mapping decides where and when ready tasks run. For parallel applications that offload work to GPUs, it also determines how device queues are filled, and therefore response times and their variation \parencite{Samadi2026Accelerator}. Heuristic mapping has been studied for CPU threads \parencite{Samadi2024TaskToThread} and, in simulation, for single DAGs on accelerators \parencite{Samadi2026Accelerator}. In the sources reviewed so far, concurrent DAGs on heterogeneous OpenMP platforms are not very thoroughly investigated. The accelerator method evaluates single DAGs and mentions that multiple DAGs could be considered if executed sequentially \parencite{Samadi2026Accelerator}, and the group's CPU-only multi-DAG analysis found very low schedulability \parencite{Samadi2026Schedulability}.
+Several existing works have addressed the problem considered in this thesis from various directions. \textcite{Melani2017StaticOpenMP} proposed static allocation of OpenMP DAGs using an Integer Linear Programming (ILP) method and heuristic algorithms, but the evaluation process is performed offline in terms of single DAGs and CPU-only tasks. \textcite{Samadi2024TaskToThread} introduced a heuristic multi-queue task-to-thread mapping, implemented using a custom LLVM compiler, executing tasks with only CPU threads. \textcite{Samadi2026Schedulability} analysed the schedulability of this heuristic mapping under different conditions, but only single DAGs were used in the analysis, as the schedulability for multiple DAGs was very low.
 
-The thesis therefore delineates four gaps:
+Task mapping decides where and when ready tasks can be executed, so that a computing resource is selected for the execution of ready task. For parallel applications where the computation work is offloaded to GPUs, it also determines how tasks are mapped to device queues, determining task response times and their variability \parencite{Samadi2026Accelerator}. The heuristic mapping is used to execute tasks using CPU threads under different heuristic algorithms \parencite{Samadi2024TaskToThread}. It was also extended to execute high-workload tasks using accelerators, but only by executing single DAGs in simulation \parencite{Samadi2026Accelerator}. Existing approaches indicate that executing OpenMP DAGs on heterogeneous parallel platforms has not been thoroughly investigated. The accelerator mapping is evaluated using single DAGs, whereas multiple DAGs can only be considered if executed sequentially \parencite{Samadi2026Accelerator}. Furthermore, the analysis of multiple DAGs represents that the heuristic task-to-thread mapping exhibits low schedulability \parencite{Samadi2026Schedulability}.
+
+The recent task-to-accelerator mapping method is evaluated only through simulations, based on task execution times traced on a real hardware platform, while its evaluation using real multi-GPU platforms has not yet been performed. Note that the algorithms presented for allocating tasks to GPU devices does not make sense in single-GPU platforms \parencite{Samadi2026Accelerator}. Furthermore, the task-to-accelerator mappings have not yet been developed using digital twins, and therefore the possibility of using a digital twin framework will be considered to reduce the time and cost of implementation in a real platform \parencite{Maiterth2025SRAPS,Kammeyer2025Thesis}.
+
+Consequently, the thesis identifies the following four gaps:
 \begin{enumerate}
-  \item \textbf{G1:} concurrently released task allocations, mapped to heterogeneous CPU and GPU resources and measured on hardware for response time and variability;
-  \item \textbf{G2:} real-hardware evaluation of a candidate accelerator mapping on high-workload AI and computer-vision-style applications;
-  \item \textbf{G3:} a comparison of static and dynamic accelerator mapping, including its overhead, which has been studied for CPU threads \parencite{Samadi2024StaticDynamic} but not for accelerators;
-  \item \textbf{G4:} assess the viability of a digital twin of a heterogeneous CPU and GPU platform for the timing analysis of task mapping \parencite{Maiterth2025SRAPS,Kammeyer2025Thesis}.
+  \item \textbf{G1:} performing simultaneous task allocations, mapped to heterogeneous (including CPU and GPU) platforms, and measuring response time and variability using a real platform;
+  \item \textbf{G2:} evaluation of a recent accelerator mapping based on high-workload computer vision applications;
+  \item \textbf{G3:} lack of a digital twin framework for timing analysis of task mapping on a heterogeneous platform \parencite{Maiterth2025SRAPS,Kammeyer2025Thesis};
+  \item \textbf{G4:} a comparison between static and dynamic accelerator mapping, in terms of overhead, which was studied for CPU threads \parencite{Samadi2024StaticDynamic} but not for accelerators.
 \end{enumerate}
-
-Platform choice is itself an open problem. The candidate method was evaluated by simulation, using task times traced on an embedded board, while its multi-GPU configurations are hypothetical \parencite{Samadi2026Accelerator}. On a single GPU, the device-allocation phase has no real choice to make, whereas a multi-GPU node exercises all three phases. NVIDIA hardware is the likely target, but the board, GPU count and access are not confirmed. Embedded Jetson-class boards are the platform used in the group's earlier work \parencite{Samadi2024StaticDynamic}. A server-class node gives more devices but may not be available. The choice affects both what can be tested and how results compare with the literature.
 
 \section{Goal and objectives}
 \label{sec:chap1_goal}
 
-The goal is to determine whether a predictable task-to-accelerator mapping for OpenMP applications on heterogeneous CPU and GPU platforms can be developed and evaluated on high-workload applications. This includes establishing whether it keeps or improves predictability on real hardware, and how its mapping choices affect response time as well as its variability and schedulability. The objectives are to:
+The goal is to determine whether a predictable task-to-accelerator mapping in OpenMP applications on heterogeneous platforms can be developed and evaluated using high-workload applications. As computing resources are currently limited, a digital twin framework is also used to perform the mapping approach on the virtual side, instead of executing the applications under all conditions on the real platform.
+This also verifies whether the task mapping approach improve system predictability based on task execution on a real hardware platform, and how the mapping algorithm affects response time, as well as its variability and schedulability. The objectives of the thesis are to:
+
 \begin{enumerate}
-  \item review and map the state of the art on mapping, scheduling and GPU offloading, with explicit screening criteria;
+  \item study the most recent works on mapping, scheduling, and GPU offloading;
   \item develop or adapt a candidate heuristic family on an available platform, verifying correctness before measurement;
-  \item evaluate it under concurrent DAG release and against static and dynamic variants, reporting observed maxima, variability and mapping overhead;
-  \item investigate the schedulability of the implemented mapping, stating its assumptions and limitations for the CPU and GPU workloads considered;
-  \item develop a digital twin of the target platform, in which timing data collected on the hardware calibrates a simulation model of the mapping, use it to evaluate candidate mappings and configurations before deployment, apply the selected mapping to the runtime, and compare the twin's predictions with hardware measurements.
+    \item develop a digital twin-based approach, in which data collected from the hardware is used in a simulation model of the mapping, evaluate the selected mappings and configurations before deployment, apply the most efficient mapping to the runtime, and compare the digital twin-based predictions with the real measurements.
+  \item evaluate it under concurrent DAG release based on static and dynamic mappings, determining makespan, variability, and mapping overhead;
+  \item investigate the schedulability of various high-workload applications using the mapping approach and the specified conditions.
 \end{enumerate}
 
 \section{Research questions}
 \label{sec:chap1_questions}
 
 \begin{enumerate}
-  \item \textbf{RQ1 (G1):} How does the response time of several concurrently released OpenMP target-task DAGs change under a candidate heuristic mapping, compared with a baseline?
-  \item \textbf{RQ2 (G2):} Do the candidate heuristics keep their simulated advantage when run on real hardware with AI and computer-vision-style workloads?
-  \item \textbf{RQ3 (G3):} How do static and dynamic accelerator mapping compare in response-time variability and mapping overhead?
-  \item \textbf{RQ4 (G4):} How closely can a calibrated digital twin of the heterogeneous platform match the response times and behaviour measured on hardware, and does applying the mapping selected in the twin reduce observed response time and its variability compared with a baseline?
+  \item \textbf{RQ1 (G1):} How does the response time of multiple simultaneous OpenMP DAGs change under a specific heuristic mapping, compared with a baseline?
+  \item \textbf{RQ2 (G2):} What are the advantages of the selected heuristics when running high-workload applications, such as computer vision programs, on real hardware?
+  \item \textbf{RQ3 (G3):} How does the accelerator mapping behave, under static and dynamic scenarios, regarding response time variability and mapping overhead?
+  \item \textbf{RQ4 (G4):} Does a digital twin-based approach for accelerator mapping on heterogeneous platform reduce response time and its variability, compared with a baseline?
 \end{enumerate}
 
-Observed maximum response times are not WCRT bounds, and the absence of observed deadline misses is not a schedulability guarantee. Any analytical guarantees will be stated within the assumptions and scope of the analysis.
+Any analytical guarantees will be stated within the assumptions and scope of the analysis.
 
 \section{Privacy and ethics}
 \label{sec:chap1_ethics}
 This work does not involve human participants and does not collect or process personal data. Its subject is the mapping of OpenMP tasks to CPU and GPU resources, and its experiments execute task graphs on computing platforms. A formal ethics review is therefore not expected to be required. Privacy and ethics were nevertheless considered in the following respects.
 
-\paragraph{Workloads and datasets.} The AI and computer-vision-style applications used as workloads may rely on publicly available models and datasets, some of which contain images of people. Such data will be used only to generate computational load: no inference results will be analysed, stored or published with respect to any individual, and only datasets whose licences permit research use will be selected. Where the timing behaviour under study does not depend on input content, synthetic inputs will be preferred.
+\paragraph{Workloads and datasets.} The AI applications, such as computer vision, used as workloads may rely on publicly available models and datasets, some of which contain images of people. Such data will be used only to generate computational load in which no inference results will be analysed, stored or published with respect to any individual, and only datasets whose licences permit research use will be selected. Where the timing behaviour under study does not depend on input content, synthetic inputs will be preferred.
 
 \paragraph{Claims in safety-critical contexts.} Results on predictability may inform the design of safety-critical systems, where overstated guarantees could lead to unsafe designs. For this reason, observed maximum response times will not be presented as WCRT bounds, nor will the absence of observed deadline misses be presented as a schedulability guarantee (Section~\ref{sec:chap1_questions}). Platforms, configurations and limitations will be reported explicitly, including results in which the candidate mapping brings marginal or no benefit.
 
@@ -108,7 +110,6 @@ This dissertation follows the model of limited use of AI tools with declaration 
   \end{tabularx}
 \end{table}
 
-\pagebreak
 
 \begin{table}[htbp]
   \centering
@@ -140,8 +141,8 @@ This dissertation follows the model of limited use of AI tools with declaration 
 \section{Document structure}
 \label{sec:chap1_structure}
 
-\textbf{Chapter~\ref{chap:Chapter2}} reviews the state of the art on mapping and scheduling OpenMP tasking graphs and on the analysis of GPU-based systems, and identifies the gaps. 
-\textbf{Chapter~\ref{chap:Chapter3}} presents the proposed approach and its justification in terms of those gaps. \textbf{Chapter~\ref{chap:Chapter4}} delineates the research plan, the methodology, the evaluation, and the timeline.
+Chapter~\ref{chap:Chapter2} reviews the state of the art in real-time systems, OpenMP programming models, task-to-thread and task-to-accelerator mappings in OpenMP task graphs, as well as identifies the existing gaps. 
+Chapter~\ref{chap:Chapter3} presents the proposed approach for implementing a recent task-to-accelerator mapping and its justification in terms of closing those gaps. Finally, Chapter~\ref{chap:Chapter4} delineates the research plan, the methodology, the evaluation, and the timeline.
 
 
 

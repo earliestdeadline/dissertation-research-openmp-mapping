@@ -4,112 +4,53 @@
 
 \label{chap:Chapter2} % For referencing the chapter elsewhere, use \ref{chap:Chapter2}
 
-%----------------------------------------------------------------------------------------
-
-TBD.
 
 %----------------------------------------------------------------------------------------
 \section{Background concepts}
 \label{sec:chap2_background}
 
-TBD.
-
-\subsection{Real-time concepts}
+\subsection{Real-time Systems}
 \label{sec:chap2_rt_concepts}
 
-TBD.
+Real-time systems are vital to safety-critical software. Real-time systems are software components that must perform computation operations within strict time bounds whilst also delivering correct results. Real-time systems don't necessarily imply a "fast" system, they describe system's whose response times are highly predictable and can deliver guarantees regarding request processing time. Consequentially, real-time systems can be grouped into 3 different categories, these beings "hard real-time", "firm real-time" and "soft real-time", in descending order by how much loss there is for a failed deadline \footnote{the last point in time in which a delivered results incurs no loss of value to the system}. In a "hard real-time" system (i.e. autonomous driving systems), missing a deadline usually means the system has completely failed to fulfill it's function. In a "firm real-time" system (i.e. assembly line systems), a missed deadline causes the task's output to lose all it's value, much like in "hard real-time" systems, but the system can survive missed deadlines if they are not overtly frequent. In a "soft real-time" system (i.e. a desktop environment), a missed deadline means the output of the task loses values, but this lost value does not inherently cause a system failure, even if frequent.
 
-\subsection{OpenMP tasking and accelerator model}
-\label{sec:chap2_openmp}
+\subsubsection{Task Models}
+\label{sec:chap2_bck_concepts_tasking_models}
 
-TBD.
 
-\subsection{Task mapping}
-\label{sec:chap2_mapping}
 
-TBD.
+Topics are \textbf{Task Models}, \textbf{Response Times}, \textbf{Predictability}, \textbf{Schedulability}
 
-\subsection{Digital twin concepts}
-\label{sec:chap2_dt_concepts}
+\subsection{OpenMP Programming Model}
+\label{sec:chap2_openmp_programming_model}
 
-TBD.
+Topics are \textbf{The Parallel Programming Model}, \textbf{Tasking Models}, \textbf{Task Mapping in OpenMP}, \textbf{Accelerator Mapping in OpenMP}, \textbf{The LLVM compiler}
 
-%----------------------------------------------------------------------------------------
-\section{Task-to-thread mapping}
-\label{sec:chap2_task_to_thread}
-
-TBD.
-
-\subsection{Static allocation and schedulability}
-\label{sec:chap2_static}
-
-TBD.
-
-\subsection{Heuristic multi-queue mapping}
-\label{sec:chap2_heuristic}
-
-TBD.
-
-\subsection{Static and dynamic mapping}
-\label{sec:chap2_static_dynamic}
-
-TBD.
-
-\subsection{Open Issues}
-\label{sec:chap2_task_to_thread_discussion}
+\subsection{Digital Twins}
+\label{sec:chap2_digital_twins_background}
 
 TBD.
 
 %----------------------------------------------------------------------------------------
-\section{Task-to-accelerator mapping}
-\label{sec:chap2_task_to_accelerator}
 
-TBD.
 
-\subsection{Real-time GPU scheduling}
-\label{sec:chap2_gpu_scheduling}
-
-TBD.
-
-\subsection{Accelerator mapping for OpenMP}
-\label{sec:chap2_openmp_accelerator}
-
-TBD.
-
-\subsection{Open Issues}
-\label{sec:chap2_task_to_accelerator_discussion}
-
-TBD.
+\section{Task-to-Thread Mapping}
+\label{sec:chap2:task_to_thread}
 
 %----------------------------------------------------------------------------------------
-\section{Digital twins}
-\label{sec:chap2_digital_twins}
 
-TBD.
-
-\subsection{Definitions}
-\label{sec:chap2_dt_definitions}
-
-TBD.
-
-\subsection{Digital twins for HPC scheduling}
-\label{sec:chap2_dt_hpc}
-
-TBD.
-
-\subsection{Open Issues}
-\label{sec:chap2_dt_discussion}
-
-TBD.
+\section{Task-to-Accelerator Mapping}
+\label{sec:chap2:task_to_accelerator}
 
 %----------------------------------------------------------------------------------------
-\section{Technologies and platforms}
-\label{sec:chap2_technologies}
 
-TBD.
+\section{Digital Twins in HPC}
+\label{sec:chap2:digital_twins}
 
 %----------------------------------------------------------------------------------------
-\section{Synthesis and gaps}
-\label{sec:chap2_synthesis}
 
-TBD.
+\section{Discussion}
+\label{sec:chap2:discussion_and_gaps}
+
+\subsection{Existing Gaps}
+\label{sec:chap2:identified_gaps}
