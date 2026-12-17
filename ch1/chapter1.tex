@@ -8,7 +8,7 @@
 \section{Background and motivation}
 \label{sec:chap1_background}
 
-Real-time systems must execute and complete computing activities within specified time constraints. This means that a correct result delivered after the deadline may be considered incorrect due to being unusable, and timing behaviour of the system is a critical requirement in its own right. Consequently, task execution and response times can be analysed before deployment to verify whether the system can meet its timing requirements, even under the worst-case conditions. However, this depends on the type of system (e.g. hard or soft) as well as the type of task scheduling (i.e. static or dynamic). These systems are found in various applications, such as medical devices, robotics, and industrial automation \parencite{singh2017survey,li2020hybrid,gharajeh2022configuration}.
+Real-time systems must execute and complete computing activities within specified time constraints. This means that a correct result delivered after the deadline may be considered incorrect due to being unusable, and timing behaviour of the system is a critical requirement in its own right. Consequently, task execution and response times can be analysed before deployment to verify whether the system can meet its timing requirements, even under the worst-case conditions. However, this depends on the type of system (e.g. hard or soft real-time) as well as the type of task scheduling (i.e. static or dynamic). These systems are found in various applications, such as medical devices, robotics, and industrial automation \parencite{singh2017survey,li2020hybrid,gharajeh2022configuration}.
 
 \subsection{Cyber-physical, safety-critical and parallel systems}
 \label{sec:chap1_cps}
@@ -57,13 +57,13 @@ Consequently, the thesis identifies the following four gaps:
 \label{sec:chap1_goal}
 
 The goal is to determine whether a predictable task-to-accelerator mapping in OpenMP applications on heterogeneous platforms can be developed and evaluated using high-workload applications. As computing resources are currently limited, a digital twin framework is also used to perform the mapping approach on the virtual side, instead of executing the applications under all conditions on the real platform.
-This also verifies whether the task mapping approach improve system predictability based on task execution on a real hardware platform, and how the mapping algorithm affects response time, as well as its variability and schedulability. The objectives of the thesis are to:
+This also verifies whether the task mapping approach improves system predictability based on task execution on a real hardware platform, and how the mapping algorithm affects response time, as well as its variability and schedulability. The objectives of the thesis are to:
 
 \begin{enumerate}
   \item study the most recent works on mapping, scheduling, and GPU offloading;
-  \item develop or adapt a candidate heuristic family on an available platform, verifying correctness before measurement;
+  \item implement a recent task-to-accelerator mapping method on heterogeneous platforms under different system and application conditions;
     \item develop a digital twin-based approach, in which data collected from the hardware is used in a simulation model of the mapping, evaluate the selected mappings and configurations before deployment, apply the most efficient mapping to the runtime, and compare the digital twin-based predictions with the real measurements.
-  \item evaluate it under concurrent DAG release based on static and dynamic mappings, determining makespan, variability, and mapping overhead;
+  \item evaluate it under different applications based on static and dynamic mappings, determining makespan, variability, and mapping overhead;
   \item investigate the schedulability of various high-workload applications using the mapping approach and the specified conditions.
 \end{enumerate}
 
@@ -76,8 +76,6 @@ This also verifies whether the task mapping approach improve system predictabili
   \item \textbf{RQ3 (G3):} How does the accelerator mapping behave, under static and dynamic scenarios, regarding response time variability and mapping overhead?
   \item \textbf{RQ4 (G4):} Does a digital twin-based approach for accelerator mapping on heterogeneous platform reduce response time and its variability, compared with a baseline?
 \end{enumerate}
-
-Any analytical guarantees will be stated within the assumptions and scope of the analysis.
 
 \section{Privacy and ethics}
 \label{sec:chap1_ethics}
