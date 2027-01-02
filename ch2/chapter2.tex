@@ -170,7 +170,7 @@ Tests using a DT instance can therefore reduce the number of executions performe
 \section{Task-to-Thread Mapping}
 \label{sec:chap2:task_to_thread}
 
-The mapping of tasks to accelerators cannot be considered in isolation, as CPU-only tasks and the CPU segments of GPU-using tasks must still be mapped to threads. The task-to-accelerator mapping of \textcite{Samadi2026Accelerator}, on which this thesis builds, uses the heuristics of an earlier task-to-thread mapping for this purpose. This section therefore provides an overview of how these heuristics were developed and evaluated, according to the four criteria defined at the beginning of this chapter.
+The task-to-accelerator mapping process cannot be considered in isolation, as CPU-only tasks and the CPU segments of GPU-using tasks must still be mapped to threads. The task-to-accelerator mapping, as presented by \textcite{Samadi2026Accelerator}—on which this thesis builds—leverages the heuristics from a previous task-to-thread mapping designed for this purpose. Consequently, this section provides an overview of how these heuristics were developed and evaluated, according to the four criteria defined at the beginning of this chapter.
 It covers a static approach that preceded the heuristics, the heuristics themselves, their static and dynamic use, and their schedulability. Two further works address the location of the data and the execution of several DAGs, respectively. As the task-to-thread mapping process only complements the focus of this thesis—implementation of task-to-accelerator mapping—none of the works in this section is part of the comparison in Section~\ref{sec:chap2:discussion_and_gaps}.
 
 As described in Section~\ref{sec:chap2_openmp_task_mapping}, critical systems usually rely on static mapping, whereas common OpenMP runtimes map tasks dynamically. \textcite{Melani2017StaticOpenMP} address this difference with two approaches that assign task-parts to threads before execution, for both tied and untied tasks. The first approach formulates the assignment as an integer linear program that minimises the makespan, but its computation time grows exponentially with the number of tasks. The second approach is less costly; whenever a thread becomes available in the schedule being built, a priority rule selects one of the ready task-parts—for example, the one with the longest WCET or the one with the most immediate successors. As the mapping does not change during execution, a worst-case makespan can be computed in advance from estimated WCETs. In a case study with a path planning application, all priority rules led to a lower makespan than an existing response-time bound for the dynamic scheduling of untied tasks. According to the authors, none of the rules clearly dominated the others in this case study. For small, randomly generated DAGs, however, the rule based on immediate successors was close to the optimum, and slightly better on average than the other rules.
@@ -229,7 +229,7 @@ To account for the dependencies between nodes, the analysis gives each node a re
 
 In the simulations of \textcite{HoussamEddine2020HPCDAG} with synthetic task sets, best-fit generally achieved higher schedulability rates than worst-fit, as concentrating the nodes on few units leaves more room for demanding nodes on the others. As expected by the authors, the best variants of the approach also outperformed an existing DAG model without alternative implementations. In addition, the authors executed sets of five DAGs, derived from a computer vision application, on an NVIDIA Jetson AGX board, even when the schedulability test failed. Under high load, their approach selected DAG versions in which some nodes are executed on the CPUs instead of the accelerators. As a result, the four evaluated variants, which all use best-fit, led to fewer deadline misses than a simple rule that always selects the version with the lowest total execution time, which favours the accelerators. However, the response times of the DAGs and their variability are not reported. Furthermore, the WCETs were estimated from 200 measured executions of each node, and may therefore be exceeded in practice. The interference between units that share the same memory is left as future work. Finally, both the simulated platform and the board had only one unit of each accelerator type. Best-fit and worst-fit therefore only distributed nodes among CPUs, and not among several identical GPUs.
 
-Outside real-time systems, HPC runtimes also assign the tasks of a DAG to several GPUs. \textcite{Stanisic2015StarPUSimGrid} study whether the performance of such a runtime, StarPU, can be predicted through simulation. Their approach executes the actual scheduling code of the runtime, but replaces the computations and the data transfers with simulated ones. The simulation relies on a calibration, in which the durations of the computations and the speed of the transfers are measured once on the real platform. The approach was evaluated with two linear algebra applications on six platforms with two or three GPUs each. The authors report that the predicted performance always differed by less than 6\% from that of real executions in which only the GPUs performed the computations. However, larger differences are visible in their Figure 6 for some matrix sizes.\footnote{Up to approximately 19\% for the Cholesky factorisation on one platform, measured in the figure. Their Figure 8 shows a closer match for the same platform and application. The authors attribute errors above a few percent to other users and processes on the machines, but do not mention errors above 6\%.} The measurements of the calibration also guide the scheduler used in this comparison, which sends each task to the unit on which it is expected to finish first, including the transfer of its data. Its performance dropped when the data no longer fit into the memory of the GPUs. Therefore, the authors also simulated two schedulers that prefer tasks for which no data has to be moved to the GPU. In the simulation, both kept the performance close to its highest value, and later executions of one application on the real platform confirmed this. A simulation typically takes a few seconds, compared with sometimes several minutes for a real execution.
+Outside real-time systems, HPC runtimes also assign the tasks of a DAG to several GPUs. \textcite{Stanisic2015StarPUSimGrid} study whether the performance of such a runtime, StarPU, can be predicted through simulation. They do not propose a new mapping, but use the simulation to compare three existing schedulers of the runtime. Their approach executes the actual scheduling code of the runtime, but replaces the computations and the data transfers with simulated ones. The simulation relies on a calibration, in which the durations of the computations and the speed of the transfers are measured once on the real platform. The approach was evaluated with two linear algebra applications on six platforms with two or three GPUs each. The authors report that the predicted performance always differed by less than 6\% from that of real executions in which only the GPUs performed the computations. However, larger differences are visible in their Figure 6 for some matrix sizes.\footnote{Up to approximately 19\% for the Cholesky factorisation on one platform, measured in the figure. Their Figure 8 shows a closer match for the same platform and application. The authors attribute errors above a few percent to other users and processes on the machines, but do not mention errors above 6\%.} The measurements of the calibration also guide the scheduler used in this comparison, which sends each task to the unit on which it is expected to finish first, including the transfer of its data. Its performance dropped when the data no longer fit into the memory of the GPUs. Therefore, the authors also simulated two schedulers that prefer tasks for which no data has to be moved to the GPU. In the simulation, both kept the performance close to its highest value, and later executions of one application on the real platform confirmed this. A simulation typically takes a few seconds, compared with sometimes several minutes for a real execution.
 
 However, the simulation does not include the time needed for the scheduling decisions, which the authors consider negligible in their experiments. The simulation also greatly overestimated the performance of a platform without GPUs when more than a few CPU cores were used, as the interference between computations that share the memory is not modelled. In addition, the variability of the response time between executions is not analysed. Finally, the approach is not evaluated with OpenMP applications, and provides no timing bounds.
 
@@ -251,30 +251,52 @@ However, \textcite{Samadi2026Accelerator} leave the evaluation of the mapping on
 
 This section has examined each work separately, and Table~\ref{tab:chap2_accelerator_works} summarises them according to the four criteria. The works are compared with each other in Section~\ref{sec:chap2:discussion_and_gaps}, which considers the decisions they take and the evidence they provide. Section~\ref{sec:chap2:identified_gaps} then builds on this comparison to identify the two gaps that this thesis addresses, and to justify the implementation of a task-to-accelerator mapping. For comparison, the last row of the table shows what this thesis plans to provide.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Comparison of the works on task-to-accelerator mapping]{Comparison of the works on task-to-accelerator mapping, according to the four criteria.}
-  \label{tab:chap2_accelerator_works}
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} *{4}{>{\raggedright\arraybackslash}X}}
+\begin{singlespace}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}
+    >{\raggedright\arraybackslash}p{3.2cm}
+    >{\raggedright\arraybackslash}p{2.25cm}
+    >{\raggedright\arraybackslash}p{2.25cm}
+    >{\raggedright\arraybackslash}p{3.35cm}@{}}
+    \caption[Comparison of the works on task-to-accelerator mapping]{Comparison of the works on task-to-accelerator mapping, according to the four criteria.}
+    \label{tab:chap2_accelerator_works} \\
     \toprule
     Work & Response time & Response-time variability & Predictability & Platforms and applications \\
     \midrule
+    \endfirsthead
+    \multicolumn{5}{@{}l}{\tablename~\thetable{} (continued)} \\
+    \toprule
+    Work & Response time & Response-time variability & Predictability & Platforms and applications \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{Continued on the next page} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
     \textcite{Elliott2013OKGLP} & Not reported & Not reported & Bounds on the waiting time of tasks with sufficient priority; soft real-time schedulability tests & Generated task sets for eight CPUs and two to eight shared resources, such as GPUs, without execution \\
     \addlinespace
-    \textcite{Elliott2013GPUSync} & Fewer long response times than with a fixed GPU per task, in some configurations & Only reported for all tasks together & Measured response times, without bounds & Real platform with eight GPUs; thirty independent tasks at once; computer vision \\     \addlinespace     \textcite{Yang2018OpenVX} & Lower than with coarse-grained graphs & Lower than with coarse-grained graphs & Response-time bounds & Real platform with one GPU; six DAGs at once; pedestrian detection \\
+    \textcite{Elliott2013GPUSync} & Fewer long response times than with a fixed GPU per task, in some configurations & Only reported for all tasks together & Measured response times, without bounds & Real platform with eight GPUs; thirty independent tasks at once; computer vision \\
+    \addlinespace
+    \textcite{Yang2018OpenVX} & Lower than with coarse-grained graphs & Lower than with coarse-grained graphs & Response-time bounds & Real platform with one GPU; six DAGs at once; pedestrian detection \\
     \addlinespace
     \textcite{HoussamEddine2020HPCDAG} & Not reported (schedulability rates and deadline misses only) & Not reported & Static allocation; schedulability analysis & Simulation with 20 to 25 generated DAGs at once; real platform with one GPU, and five DAGs at once; computer vision \\
     \addlinespace
-    \textcite{Stanisic2015StarPUSimGrid} & Predicted performance within 6\% of real executions on platforms with GPUs, according to the authors & Not reported for platforms with GPUs & Simulation compared with real executions, without bounds & Six real platforms with two or three GPUs, one without GPUs, and their simulation; one DAG at a time; linear algebra \\     \addlinespace     \textcite{Yu2024OpenMPGPUGraph} & Mean lower than, or equal to, that of the original target tasks, but mostly similar to offloading whole loops & Not reported & Not addressed & Three real platforms, using one GPU; one application at a time; six applications and kernels; OpenMP \\
+    \textcite{Stanisic2015StarPUSimGrid} & Predicted performance within 6\% of real executions on platforms with GPUs, according to the authors & Not reported for platforms with GPUs & Simulation compared with real executions, without bounds & Six real platforms with two or three GPUs, one without GPUs, and their simulation; one DAG at a time; linear algebra \\
+    \addlinespace
+    \textcite{Yu2024OpenMPGPUGraph} & Mean lower than, or equal to, that of the original target tasks, but mostly similar to offloading whole loops & Not reported & Not addressed & Three real platforms, using one GPU; one application at a time; six applications and kernels; OpenMP \\
     \addlinespace
     \textcite{Cetre2024EventOpenMP} & Mean at most 18~$\mu$s higher than with directly written GPU graphs & Maximum jitter of 5 to 21~$\mu$s & Measured maximum, without bounds & Real platform, using one GPU at a time; one application at a time; signal processing; OpenMP \\
     \addlinespace
-    \textcite{Kale2020MultiGPUTaskloop} & Execution time up to 57.2\% lower than with a static assignment of consecutive tasks & Not reported for the strategies & Not addressed & Real platform with eight GPUs; 500 independent computations; synthetic benchmark; OpenMP \\     \addlinespace     \textcite{Thavappiragasam2021LoadImbalance} & Execution time approximately 2 to 15\% lower than with a random selection, but 18\% higher for the smallest groups of computations & Not reported (averages only) & Not addressed & Real platform with six GPUs; independent tasks; synthetic benchmark; OpenMP \\     \addlinespace     \textcite{Samadi2026Accelerator} & Mostly lower than, or comparable to, the O-KGLP and the best-fit and worst-fit mappings & Lower or comparable, across random DAGs & Execution times known offline, without bounds & Simulation of two to eight GPUs; one DAG at a time; random DAGs and three HPC programs; OpenMP \\
+    \textcite{Kale2020MultiGPUTaskloop} & Execution time up to 57.2\% lower than with a static assignment of consecutive tasks & Not reported for the strategies & Not addressed & Real platform with eight GPUs; 500 independent computations; synthetic benchmark; OpenMP \\
+    \addlinespace
+    \textcite{Thavappiragasam2021LoadImbalance} & Execution time approximately 2 to 15\% lower than with a random selection, but 18\% higher for the smallest groups of computations & Not reported (averages only) & Not addressed & Real platform with six GPUs; independent tasks; synthetic benchmark; OpenMP \\
+    \addlinespace
+    \textcite{Samadi2026Accelerator} & Mostly lower than, or comparable to, the O-KGLP and the best-fit and worst-fit mappings & Lower or comparable, across random DAGs & Execution times known offline, without bounds & Simulation of two to eight GPUs; one DAG at a time; random DAGs and three HPC programs; OpenMP \\
     \midrule
     This thesis (planned) & To be predicted and measured & To be predicted, and measured over repeated executions & Measured maximum, without bounds & Real platform with several GPUs, and its digital twin; one DAG at a time; OpenMP \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\end{longtable}
+\end{singlespace}
 
 
 %----------------------------------------------------------------------------------------
